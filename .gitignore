@@ -1,0 +1,8 @@
+build/
+iso/
+*.iso
+*.img
+*.log
+*.squashfs
+*.deb
+__pycache__/
