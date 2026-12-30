@@ -1,5 +1,6 @@
 import os,sys,subprocess,shutil,json,tempfile
 from pathlib import Path
+import hardware
 base=Path(__file__).resolve().parent
 prefs=base/'tuning.json'
 active=base/'game-active.json'
@@ -41,16 +42,23 @@ def defaults():
     return d
 def fields():
     devices=adapters()
-    return dict(cpu=['All','Reserve 1','Half'] if len(cpus())>1 else ['All'],gpu=devices,cap=['Off','30','60','90','120','144'] if shutil.which('mangohud') else ['Off'])
+    return dict(cpu=['All','Reserve 1','Half'] if len(cpus())>1 else ['All'],gpu=devices,cap=['Off','Profile','30','60','90','120','144'] if shutil.which('mangohud') else ['Off'])
 def status():
     d=defaults();opts=fields()
     for k,v in opts.items():
         if d[k] not in v:d[k]=v[0]
+    d['limit']=hardware.limits.get(hardware.policy()['profile'],'Off') if d['cap']=='Profile' else d['cap']
     d.update(cores=len(cpus()),hasGpu=len(opts['gpu'])>1,hasHud=bool(shutil.which('mangohud')),hasFeral=bool(shutil.which('gamemoderun')),enabled=active.exists(),gameName=Path(d['game']).name or 'Choose a Linux executable')
     return d
 def configure(k):
     d=defaults();opts=fields()
-    if k in opts:
+    if k=='profile-cap':
+        if not shutil.which('mangohud'):return 'MangoHud unavailable.'
+        if d['cap']=='Profile':d['cap']=d.pop('prior_cap','Off')
+        else:
+            if hardware.policy()['profile'] not in hardware.profiles:return 'Select a performance profile first.'
+            d['prior_cap']=d['cap'];d['cap']='Profile'
+    elif k in opts:
         vals=opts[k]
         if len(vals)==1:return 'No alternative detected in this session.'
         d[k]=vals[(vals.index(d[k])+1)%len(vals)] if d[k] in vals else vals[0]
@@ -73,9 +81,9 @@ def command(args):
     if d['gpu']!='Default':env['DRI_PRIME']=d['gpu']
     if d['cache']:env['MESA_SHADER_CACHE_DISABLE']='false'
     else:env['MESA_SHADER_CACHE_DISABLE']='true'
-    if d['hasHud'] and (d['overlay'] or d['cap']!='Off'):
+    if d['hasHud'] and (d['overlay'] or d['limit']!='Off'):
         conf=['fps','frametime','cpu_stats','gpu_stats'] if d['overlay'] else ['no_display']
-        if d['cap']!='Off':conf.append('fps_limit='+d['cap'])
+        if d['limit']!='Off':conf.append('fps_limit='+d['limit'])
         env['MANGOHUD_CONFIG']=','.join(conf)
         cmd=['mangohud']+cmd
     if d['feral'] and d['hasFeral']:cmd=['gamemoderun']+cmd

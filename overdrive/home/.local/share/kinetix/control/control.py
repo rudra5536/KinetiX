@@ -5,42 +5,22 @@ from PyQt6.QtCore import Qt,QObject,QUrl,QTimer,pyqtSlot,QLockFile
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtQuick import QQuickView
 from keyboard import caps
-import engine
+import engine,hardware
 from PyQt6.QtWidgets import QApplication,QFileDialog
 base=Path(__file__).resolve().parent
 backup=base/'original.json'
 auto=base/'auto-off'
 workspace=Path.home()
-fields=[('xfwm4','/general/use_compositing'),('xfwm4','/general/show_popup_shadow'),('xfwm4','/general/show_frame_shadow'),('xfwm4','/general/box_move'),('xfwm4','/general/box_resize')]
-profiles={'Lite':[False,False,False,True,True],'Balanced':[True,True,True,False,False],'Gaming':[False,False,False,False,False]}
-def query(channel,*args):
-    return subprocess.run(['xfconf-query','-c',channel,*args],check=True,capture_output=True,text=True,timeout=4).stdout.strip()
-def read():
-    keys={c:query(c,'-l').splitlines() for c in set(k[0] for k in fields)}
-    return [query(c,'-p',p) if p in keys[c] else None for c,p in fields]
-def change(values):
-    for (c,p),old,v in zip(fields,read(),values):
-        if old==v:continue
-        if v is None:query(c,'-p',p,'-r')
-        elif old is None:query(c,'-p',p,'-n','-t','bool','-s',v)
-        else:query(c,'-p',p,'-s',v)
-    if read()!=values:raise RuntimeError('Settings readback failed')
+profiles={name:[bool(x) for x in values] for name,values in hardware.profiles.items()}
+read=hardware.read
+change=hardware.write
 def mode():
+    if engine.active.exists():return 'Gaming'
     state=read()
     for name,values in profiles.items():
         if [str(v).lower() for v in values]==state:return name
     return 'Custom'
-def apply(name):
-    if name not in profiles and name!='Restore':raise ValueError(name)
-    if name=='Restore' and not backup.exists():return 'No saved profile yet.'
-    old=read()
-    if not backup.exists():backup.write_text(json.dumps(old))
-    new=json.loads(backup.read_text()) if name=='Restore' else [str(v).lower() for v in profiles[name]]
-    try:change(new)
-    except Exception:
-        change(old)
-        raise
-    return 'Original settings restored.' if name=='Restore' else name+' desktop settings applied.'
+apply=hardware.apply
 def notify_mode(enabled):
     if not shutil.which('notify-send'):return
     try:
@@ -56,6 +36,8 @@ def sample():
 class Backend(QObject):
     def __init__(self):
         super().__init__()
+        self.hw=hardware.detect()
+        self.pref=hardware.policy()
         self.prev=sample()
         self.wasActive=engine.active.exists()
         self.name='Custom'
@@ -64,7 +46,8 @@ class Backend(QObject):
             except Exception:self.name='Unknown'
     @pyqtSlot(result='QVariantMap')
     def stats(self):
-        if self.wasActive!=engine.active.exists():
+        if self.wasActive!=engine.active.exists() or self.pref!=hardware.policy():
+            self.pref=hardware.policy()
             self.wasActive=engine.active.exists()
             try:self.name=mode()
             except Exception:self.name='Unknown'
@@ -74,10 +57,15 @@ class Backend(QObject):
         m={s.split(':')[0]:int(s.split()[1])/1048576 for s in Path('/proc/meminfo').read_text().splitlines() if s.startswith(('MemTotal:','MemAvailable:'))}
         ram=m['MemTotal'];used=ram-m['MemAvailable']
         disk=shutil.disk_usage(workspace if workspace.is_dir() else base)
-        return dict(tune=engine.status(),cpu=cpu,threads=len(engine.cpus()),ram=round(100*used/ram),mem=f'{used:.1f} / {ram:.1f} GiB',storage=round(100*disk.used/disk.total),free=f'{disk.free/2**30:.1f} GiB free',profile=self.name,caps=caps(),auto=not auto.exists())
+        return dict(hardware=dict(self.hw,auto=self.pref['auto']),tune=engine.status(),cpu=cpu,threads=len(engine.cpus()),ram=round(100*used/ram),mem=f'{used:.1f} / {ram:.1f} GiB',storage=round(100*disk.used/disk.total),free=f'{disk.free/2**30:.1f} GiB free',profile=self.name,caps=caps(),auto=not auto.exists())
     @pyqtSlot(str,result=str)
     def action(self,key):
         try:
+            if key=='scan':
+                self.hw=hardware.detect()
+                if hardware.policy()['auto'] and not engine.active.exists():
+                    result=apply('Auto',self.hw);self.name=mode();return result
+                return 'Hardware updated. Current settings preserved.'
             if key=='boost':
                 if engine.active.exists():
                     change(json.loads(engine.active.read_text()))
@@ -87,13 +75,13 @@ class Backend(QObject):
                     return 'Previous window effects restored.'
                 before=read()
                 engine.save(engine.active,before)
-                try:change([str(v).lower() for v in profiles['Gaming']])
+                try:change([str(v).lower() for v in profiles['Standard']])
                 except Exception:
                     change(before);engine.active.unlink();raise
                 self.name='Gaming'
                 notify_mode(True)
                 return 'Game Mode on. Turn it off here to restore your previous effects.'
-            if key in ['cpu','gpu','cap','overlay','cache','feral']:return engine.configure(key)
+            if key in ['profile-cap','cpu','gpu','cap','overlay','cache','feral']:return engine.configure(key)
             if key=='choose':
                 file,_=QFileDialog.getOpenFileName(None,'Choose a trusted Linux game executable',str(workspace),'All files (*)',options=QFileDialog.Option.DontUseNativeDialog)
                 if not file:return 'Selection cancelled.'
@@ -106,9 +94,9 @@ class Backend(QObject):
             if key=='hide':return engine.cleanup()
             if key=='unhide':return engine.cleanup(True)
             if key=='lean':return engine.lean()
-            if engine.active.exists() and (key in profiles or key=='Restore'):return 'Turn off Game Mode before switching profiles.'
-            if key in profiles or key=='Restore':
-                message=apply(key);self.name=mode();return message
+            if engine.active.exists() and (key in profiles or key in ('Restore','Auto')):return 'Turn off Game Mode before switching profiles.'
+            if key in profiles or key in ('Restore','Auto'):
+                message=apply(key,self.hw);self.name=mode();return message
             if key=='clear':return 'Caps Lock: '+caps(True)
             if key=='auto':
                 if auto.exists():auto.unlink();return 'Automatic unlock enabled.'
@@ -132,6 +120,7 @@ def main():
     backend=Backend()
     v=QQuickView()
     v.setTitle('KinetiX Game Mode' if '--game' in sys.argv else 'KinetiX Control Center')
+    v.rootContext().setContextProperty('profilePage','--profiles' in sys.argv)
     v.rootContext().setContextProperty('gameApp','--game' in sys.argv)
     from PyQt6.QtGui import QIcon
     v.setIcon(QIcon(str(base/'x.png')))

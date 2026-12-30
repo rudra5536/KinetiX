@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=KinetiX hardware profiles
+Exec=/usr/bin/python3 /home/gamer/.local/share/kinetix/control/hardware.py --login
+OnlyShowIn=XFCE;

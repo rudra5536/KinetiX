@@ -1,7 +1,7 @@
 import QtQuick 2.15
 Rectangle {
  id:root;width:970;height:612;color:"#0e1115"
- property int page:gameApp ? 4 : 0
+ property int page:gameApp ? 4 : (profilePage ? 1 : 0)
  property var tuning:dataNow.tune||({})
  property var dataNow:core ? core.stats() : ({})
  property var history:[]
@@ -40,7 +40,7 @@ Rectangle {
  }
  Item{x:218;y:26;width:root.body;height:root.height-52
     Tag{y:1;text:"CONTROL CENTER";color:root.lime}
-    T{y:23;text:["System overview","Desktop profiles","Quick controls","CPU + GPU tuning","Game Mode","Cleanup"][root.page];font.bold:true;font.pixelSize:28}
+    T{y:23;text:["System overview","Performance profiles","Quick controls","CPU + GPU tuning","Game Mode","Cleanup"][root.page];font.bold:true;font.pixelSize:28}
     Btn{anchors.right:parent.right;y:8;label:root.tuning.enabled?"Game Mode on":root.dataNow.profile+"  ·  Profile";onPressed:root.page=root.tuning.enabled?4:1}
     Item{anchors.fill:parent;visible:root.page===0
       Row{y:85;spacing:12
@@ -80,17 +80,31 @@ Rectangle {
       T{y:root.height-119;text:"Live session metrics. Home shows disk space used.";font.pixelSize:12;color:root.muted}
     }
     Item{anchors.fill:parent;visible:root.page===1
-      T{y:74;color:root.muted;text:"These presets change XFCE window effects. CPU and GPU clocks stay unchanged.";font.pixelSize:13}
-      Column{y:112;spacing:12
-        Repeater{model:["Lite","Balanced","Gaming"]
-          Card{width:root.body;height:99;border.color:root.dataNow.profile===modelData?root.lime:"#2b323c"
-            T{x:20;y:18;text:modelData;font.bold:true;font.pixelSize:19}
-            T{x:20;y:55;font.pixelSize:13;color:root.muted;text:["Outline moves and resizing. No compositing.","Live window movement, compositing and shadows.","Live window movement without compositing or shadows."][index]}
-            Btn{anchors.right:parent.right;anchors.rightMargin:17;y:30;width:111;label:root.dataNow.profile===modelData?"Active":"Apply";primary:label==="Apply";onPressed:root.go(modelData)}
+      property var hw: root.dataNow.hardware || ({})
+      id:performance
+      Card{y:80;width:parent.width;height:162
+        Tag{x:19;y:15;text:"HARDWARE";color:root.lime}
+        T{x:19;y:38;text:performance.hw.model||"";width:parent.width-175;elide:Text.ElideRight;font.bold:true;textFormat:Text.PlainText}
+        T{x:19;y:62;text:performance.hw.gpu||"";width:parent.width-175;elide:Text.ElideRight;font.pixelSize:13;color:root.muted;textFormat:Text.PlainText}
+        Btn{anchors.right:parent.right;anchors.rightMargin:15;y:21;width:116;label:"Rescan";onPressed:root.go("scan")}
+        Rectangle{x:19;y:92;height:1;width:parent.width-38;color:"#313b45"}
+        T{x:19;y:104;text:performance.hw.memory+"   /   "+performance.hw.capacity+"   /   Recommended: "+performance.hw.recommended;font.bold:true;color:root.lime}
+        T{x:19;y:130;text:performance.hw.reason||"";color:root.muted;font.pixelSize:12}
+        Btn{anchors.right:parent.right;anchors.rightMargin:15;y:105;width:116;label:performance.hw.auto?"Auto on":"Enable auto";primary:performance.hw.auto||false;onPressed:root.go("Auto")}
+      }
+      Grid{y:255;columns:2;spacing:10
+        Repeater{model:["Lite","Standard","Ultra","Extreme"]
+          Card{width:(root.body-10)/2;height:86;border.color:root.dataNow.profile===modelData?root.lime:"#2b323c"
+            T{x:15;y:13;text:modelData;font.bold:true;font.pixelSize:18}
+            T{x:15;y:52;font.pixelSize:12;color:root.muted;text:["Outline moves and resizes. No effects.","Live movement without compositing.","Compositing without window shadows.","Compositing with window shadows."][index]}
+            Btn{anchors.right:parent.right;anchors.rightMargin:12;y:10;height:32;width:91;label:root.dataNow.profile===modelData?(performance.hw.auto?"Pin":"Active"):"Apply";onPressed:root.go(modelData)}
           }
         }
-        Btn{label:"Restore original";onPressed:root.go("Restore")}
       }
+      T{y:455;color:root.muted;font.pixelSize:12;text:"Apply or Pin switches to manual. Auto selects a profile at sign-in. Game Mode temporarily takes priority."}
+      Btn{y:485;label:"Restore original";onPressed:root.go("Restore")}
+      Btn{x:155;y:485;width:196;label:"Profile FPS cap: "+(root.tuning.cap==="Profile"?root.tuning.limit:"Off");enabled:root.tuning.hasHud||false;opacity:enabled?1:0.55;onPressed:root.go("profile-cap")}
+      T{x:364;y:498;font.pixelSize:12;color:root.muted;text:root.tuning.hasHud?"Applies to new game launches.":"FPS caps need MangoHud."}
     }
     Item{anchors.fill:parent;visible:root.page===2
       Card{width:parent.width;y:87;height:176
@@ -118,7 +132,7 @@ Rectangle {
              T{x:15;y:9;text:modelData;font.bold:true}
              T{x:15;y:33;color:root.muted;font.pixelSize:12;text:[root.tuning.cores+" logical CPUs available. Leave All for full access.","Select an accessible Intel or AMD Mesa render device.","Reuse Mesa shaders across runs when supported.","MangoHud cap for compatible games.","MangoHud FPS, frame time and load.","Request on-demand optimization via gamemoderun."][index]}
              Btn{anchors.right:parent.right;anchors.rightMargin:12;y:11;width:175;enabled:parent.avail;opacity:enabled?1:0.65
-               label:enabled?[root.tuning.cpu,root.tuning.gpu,root.tuning.cache?"On":"Off",root.tuning.cap==="Off"?"Off":root.tuning.cap+" FPS",root.tuning.overlay?"On":"Off",root.tuning.feral?"On":"Off"][index]:["All","No Mesa device","","Needs MangoHud","Needs MangoHud","Not installed"][index]
+               label:enabled?[root.tuning.cpu,root.tuning.gpu,root.tuning.cache?"On":"Off",root.tuning.cap==="Off"?"Off":(root.tuning.cap==="Profile"?"Auto · "+root.tuning.limit:root.tuning.cap)+" FPS",root.tuning.overlay?"On":"Off",root.tuning.feral?"On":"Off"][index]:["All","No Mesa device","","Needs MangoHud","Needs MangoHud","Not installed"][index]
                onPressed:root.go(["cpu","gpu","cache","cap","overlay","feral"][index])
              }
            }
@@ -136,7 +150,7 @@ Rectangle {
        Card{y:258;width:parent.width;height:168
          Tag{x:20;y:18;text:"GAME LAUNCHER"}
          T{x:20;y:43;text:root.tuning.gameName;font.pixelSize:19;font.bold:true;width:parent.width-44;elide:Text.ElideMiddle}
-         T{x:20;y:76;text:"CPU: "+root.tuning.cpu+"    /    GPU: "+root.tuning.gpu+"    /    FPS cap: "+root.tuning.cap;color:root.muted;font.pixelSize:13}
+         T{x:20;y:76;text:"CPU: "+root.tuning.cpu+"    /    GPU: "+root.tuning.gpu+"    /    FPS cap: "+root.tuning.limit;color:root.muted;font.pixelSize:13}
          Row{x:20;y:108;spacing:10
            Btn{label:"Choose game";onPressed:root.go("choose")}
            Btn{label:"Launch";primary:true;enabled:!!root.tuning.game;opacity:enabled?1:0.4;onPressed:root.go("run")}
