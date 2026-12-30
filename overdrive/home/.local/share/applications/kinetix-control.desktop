@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=KinetiX Control Center
+Icon=/home/gamer/.local/share/kinetix/control/x.png
+Exec=/usr/bin/python3 /home/gamer/.local/share/kinetix/control/control.py
+Categories=Settings;Utility;

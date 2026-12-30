@@ -1,0 +1,16 @@
+FROM kinetix-builder:45
+
+RUN dnf5 install -y \
+    lorax \
+    grub2-pc-modules \
+    grub2-tools-extra \
+    syslinux \
+    isomd5sum \
+    && dnf5 clean all
+
+RUN command -v mkefiboot && \
+    command -v livecd-creator && \
+    command -v xorriso && \
+    command -v mksquashfs
+
+WORKDIR /output

@@ -1,0 +1,35 @@
+name: KinetiX Overdrive ISO
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'overdrive/**'
+      - 'fedora/**'
+      - 'scripts/build-iso.sh'
+      - 'scripts/kinetix-live.py'
+      - '.github/workflows/overdrive.yml'
+permissions:
+  contents: read
+concurrency:
+  group: kinetix-iso-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check desktop sources and generate a test Kickstart
+        run: python3 overdrive/build.py --prepare
+      - name: Build Fedora live image and verify boot entries
+        run: bash overdrive/runner.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KinetiX-Overdrive-${{ github.run_number }}
+          path: build/artifacts/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3

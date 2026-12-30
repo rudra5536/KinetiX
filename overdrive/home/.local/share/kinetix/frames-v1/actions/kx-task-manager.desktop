@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Icon=utilities-system-monitor
+Exec=xfce4-taskmanager
+Terminal=false
+StartupNotify=false

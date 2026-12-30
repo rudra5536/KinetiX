@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper
+Icon=preferences-desktop-wallpaper
+Exec=xfdesktop-settings
+Terminal=false
+StartupNotify=false

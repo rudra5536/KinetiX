@@ -1,0 +1,14 @@
+libreoffice*
+thunderbird*
+hexchat
+pidgin
+transmission-gtk
+xfburn
+asunder
+abiword
+gnumeric
+gnome-mahjongg
+gnome-mines
+gnome-sudoku
+aisleriot
+simple-scan

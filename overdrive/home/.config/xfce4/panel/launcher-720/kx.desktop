@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Start
+Icon=/home/gamer/.local/share/kinetix/float/x.png
+Exec=/usr/bin/python3 /home/gamer/.local/share/kinetix/float/launcher.py
+Terminal=false

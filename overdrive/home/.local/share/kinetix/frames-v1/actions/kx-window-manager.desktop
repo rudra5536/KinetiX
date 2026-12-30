@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Window Manager
+Icon=preferences-system-windows
+Exec=xfwm4-settings
+Terminal=false
+StartupNotify=false

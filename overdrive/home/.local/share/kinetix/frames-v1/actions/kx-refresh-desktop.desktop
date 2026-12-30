@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Refresh Desktop
+Icon=view-refresh
+Exec=xfdesktop --reload
+Terminal=false
+StartupNotify=false

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Icon=camera-photo
+Exec=xfce4-screenshooter
+Terminal=false
+StartupNotify=false

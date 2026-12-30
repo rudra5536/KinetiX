@@ -1,0 +1,26 @@
+{
+  "lite": {
+    "name": "KinetiX Lite",
+    "desktop": "LXQt",
+    "animations": false,
+    "transparency": false,
+    "zram": true,
+    "gaming": true
+  },
+  "standard": {
+    "name": "KinetiX Standard",
+    "desktop": "XFCE",
+    "animations": true,
+    "transparency": false,
+    "zram": true,
+    "gaming": true
+  },
+  "ultra": {
+    "name": "KinetiX Ultra",
+    "desktop": "KDE Plasma",
+    "animations": true,
+    "transparency": true,
+    "zram": true,
+    "gaming": true
+  }
+}

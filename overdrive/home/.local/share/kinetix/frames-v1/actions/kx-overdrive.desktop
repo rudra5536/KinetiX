@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Overdrive
+Icon=applications-other
+Exec=/usr/bin/python3 /home/gamer/.local/share/kinetix/float/launcher.py
+Terminal=false
+StartupNotify=false
