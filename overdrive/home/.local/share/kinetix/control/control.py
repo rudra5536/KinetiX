@@ -41,6 +41,15 @@ def apply(name):
         change(old)
         raise
     return 'Original settings restored.' if name=='Restore' else name+' desktop settings applied.'
+def notify_mode(enabled):
+    if not shutil.which('notify-send'):return
+    try:
+        subprocess.Popen(['notify-send','-a','KinetiX','-t','3800','-i','kx-game',
+                          'Game Mode' if enabled else 'Game Mode off',
+                          'Desktop effects disabled.' if enabled else 'Previous window effects restored.'],
+                         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    except OSError:pass
+
 def sample():
     a=list(map(int,Path('/proc/stat').read_text().splitlines()[0].split()[1:9]))
     return sum(a),a[3]+a[4]
@@ -74,6 +83,7 @@ class Backend(QObject):
                     change(json.loads(engine.active.read_text()))
                     engine.active.unlink()
                     self.name=mode()
+                    notify_mode(False)
                     return 'Previous window effects restored.'
                 before=read()
                 engine.save(engine.active,before)
@@ -81,6 +91,7 @@ class Backend(QObject):
                 except Exception:
                     change(before);engine.active.unlink();raise
                 self.name='Gaming'
+                notify_mode(True)
                 return 'Game Mode on. Turn it off here to restore your previous effects.'
             if key in ['cpu','gpu','cap','overlay','cache','feral']:return engine.configure(key)
             if key=='choose':

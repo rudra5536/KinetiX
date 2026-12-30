@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=KinetiX desktop theme
+Exec=/usr/bin/python3 /home/gamer/.local/share/kinetix/style/apply.py --auto
+OnlyShowIn=XFCE;

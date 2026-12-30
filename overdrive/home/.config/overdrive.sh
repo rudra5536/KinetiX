@@ -20,7 +20,6 @@ if [ ! -e "$HOME/.config/.overdrive-set" ]; then
    prop xfce4-desktop "$key/image-style" int 5
    prop xfce4-desktop "$key/last-image" string "$HOME/.config/overdrive.png"
  done
- if [ -d /usr/share/icons/Papirus-Dark ]; then prop xsettings /Net/IconThemeName string Papirus-Dark; fi
  if [ -d /usr/share/themes/Arc-Dark/gtk-3.0 ]; then prop xsettings /Net/ThemeName string Arc-Dark; fi
  xfdesktop --reload
  xfconf-query -c xfce4-desktop -lv | grep -F "$HOME/.config/overdrive.png" && touch "$HOME/.config/.overdrive-set"

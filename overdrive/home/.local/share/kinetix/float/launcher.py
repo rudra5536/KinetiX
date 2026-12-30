@@ -9,12 +9,21 @@ base=Path(__file__).resolve().parent
 app=QGuiApplication(sys.argv)
 lock=QLockFile(str(base/'open.lock'))
 if '--check' not in sys.argv and not lock.tryLock(0): sys.exit(0)
-QIcon.setThemeSearchPaths(['/usr/share/icons','/usr/share/pixmaps']+QIcon.themeSearchPaths())
-QIcon.setThemeName('Papirus-Dark' if Path('/usr/share/icons/Papirus-Dark').exists() else 'breeze' if Path('/usr/share/icons/breeze').exists() else 'Adwaita')
-icons=base/'icons'
+skin=Path.home()/'.icons/KinetiX'
+use_skin=skin.is_dir() and not (base.parent/'style/disabled').exists()
+QIcon.setThemeSearchPaths([str(skin.parent),'/usr/share/icons','/usr/share/pixmaps']+QIcon.themeSearchPaths())
+QIcon.setThemeName('KinetiX' if use_skin else 'Papirus-Dark' if Path('/usr/share/icons/Papirus-Dark').exists() else 'breeze' if Path('/usr/share/icons/breeze').exists() else 'Adwaita')
+icons=base/('icons-kx' if use_skin else 'icons')
 icons.mkdir(exist_ok=True)
 def icon(a):
     g=a.get_icon()
+    if use_skin:
+        aliases={'kinetix-game.desktop':'kx-game','kinetix-control.desktop':'kx-control','thunar.desktop':'kx-files','xfce4-terminal.desktop':'kx-terminal','xfce4-taskmanager.desktop':'kx-activity','xfce-settings-manager.desktop':'kx-control'}
+        names=[aliases.get(a.get_id(),'')]+(list(g.get_names()) if isinstance(g,Gio.ThemedIcon) else [])
+        for n in names:
+            if not n or '/' in n:continue
+            art=skin/'scalable'/(n+'.svg')
+            if art.is_file():return QUrl.fromLocalFile(str(art)).toString()
     if isinstance(g,Gio.FileIcon):return QUrl.fromLocalFile(g.get_file().get_path()).toString()
     f=icons/(Path(a.get_id()).name+'.png')
     if not f.exists() and isinstance(g,Gio.ThemedIcon):

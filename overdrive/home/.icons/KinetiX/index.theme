@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=KinetiX
+Comment=Overdrive desktop icons and pointers
+Inherits=Adwaita,hicolor
+Directories=scalable
+
+[scalable]
+Size=48
+Type=Scalable
+MinSize=12
+MaxSize=512

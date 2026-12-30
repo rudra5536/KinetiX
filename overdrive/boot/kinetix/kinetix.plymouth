@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=KinetiX Overdrive
+Description=Lime pulse and velocity lights
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/kinetix
+ScriptFile=/usr/share/plymouth/themes/kinetix/kinetix.script

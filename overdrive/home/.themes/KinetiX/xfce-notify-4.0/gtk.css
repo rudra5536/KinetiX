@@ -1,0 +1,18 @@
+#XfceNotifyWindow, .xfce4-notifyd, window.notification, #xfce4-notifyd {
+  background-color: #141a22;
+  background-image: none;
+  color: #d5dee9;
+  border: 1px solid #39434f;
+  border-left: 4px solid #c6ff00;
+  border-radius: 13px;
+  padding: 12px;
+}
+#XfceNotifyWindow label, .xfce4-notifyd label, window.notification label { color: #c2cfde; font-size: 10pt; }
+#XfceNotifyWindow #summary, .xfce4-notifyd #summary, window.notification #summary,
+#XfceNotifyWindow .summary, .xfce4-notifyd .summary {
+  color: #f5f8fb; font-weight: bold; font-size: 11pt;
+}
+#XfceNotifyWindow.critical, .xfce4-notifyd.critical, window.notification.critical { border-left-color: #ff839d; }
+#XfceNotifyWindow button, .xfce4-notifyd button { background: #283240; color: #f3f7ff; border-radius: 7px; border: none; }
+#XfceNotifyWindow button:hover, .xfce4-notifyd button:hover { background: #c6ff00; color: #11161d; }
+#XfceNotifyWindow progressbar progress, .xfce4-notifyd progressbar progress { background: #c6ff00; }

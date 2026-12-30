@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=KinetiX Game Mode
-Icon=/home/gamer/.local/share/kinetix/control/x.png
+Icon=kx-game
 Exec=/usr/bin/python3 /home/gamer/.local/share/kinetix/control/control.py --game
 Categories=Game;Utility;

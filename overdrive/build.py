@@ -14,6 +14,18 @@ if not remove or not all(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9+._-]*[*]?',p) for 
     sys.exit('Review package lists. Only RPM names and terminal wildcards are allowed.')
 def check(cond,msg):
     if not cond:raise SystemExit(msg)
+def access_files():
+    folder=base/'access'
+    buf=io.BytesIO()
+    subprocess.run(['bash','-n',folder/'install.sh'],check=True)
+    with tarfile.open(mode='w:gz',fileobj=buf) as tar:
+        for name in ('Main.qml','Lock.qml','metadata.desktop','backdrop.jpg','screen.py'):
+            path=folder/name
+            check(path.is_file() and not path.is_symlink(),'Missing screen source '+name)
+            if name.endswith('.py'):compile(path.read_bytes(),name,'exec')
+            tar.add(path,arcname=name,recursive=False)
+    return base64.encodebytes(buf.getvalue()).decode()
+
 def payload():
     buf=io.BytesIO()
     tree=base/'home'
@@ -34,6 +46,18 @@ def payload():
             t=tarfile.TarInfo(name);t.size=len(data);t.mode=0o644
             tar.addfile(t,io.BytesIO(data))
     return base64.encodebytes(buf.getvalue()).decode()
+def boot_files():
+    tree=base/'boot'
+    subprocess.run(['bash','-n',tree/'install.sh'],check=True)
+    compile((tree/'stage.py').read_text(),'stage.py','exec')
+    buf=io.BytesIO()
+    with tarfile.open(mode='w:gz',fileobj=buf) as tar:
+        for sub in ('menu','kinetix'):
+            for f in sorted((tree/sub).iterdir()):
+                check(f.is_file() and not f.is_symlink(),'Unexpected boot file')
+                tar.add(f,arcname=sub+'/'+f.name,recursive=False)
+    return base64.encodebytes(buf.getvalue()).decode()
+
 def make(ks,sh,build,out,optional):
     sh=sh.replace("/workspaces/KinetiX",str(root))
     check(ks.count('%packages')==1 and '%post --erroronfail' in ks,'Expected original live Kickstart with %post --erroronfail.')
@@ -65,6 +89,9 @@ tar --no-same-owner -xzf /tmp/kx-live.tgz -C /home/gamer
 rm -f /tmp/kx-live.tgz
 echo >> /home/gamer/.bashrc
 echo '. "$HOME/.kinetix.bash"' >> /home/gamer/.bashrc
+base64 -d >/tmp/kinetix-access.tgz <<'KX_SCREENS'
+"""+access_files()+"""KX_SCREENS
+"""+(base/'access/install.sh').read_text()+"""
 mkdir -p /etc/sddm.conf.d
 printf '[Autologin]\\nUser=gamer\\nSession=xfce.desktop\\n' > /etc/sddm.conf.d/99-kinetix.conf
 systemctl enable --force sddm.service
@@ -86,7 +113,11 @@ for x in thunar xfce4-panel xfce4-terminal xfconf-query gamemoderun mangohud tas
 chown -R gamer:$(id -gn gamer) /home/gamer
 echo KX_DESKTOP_CHECK_PASSED
 """
+    post+="mkdir -p /tmp/kx-boot\nbase64 -d <<'KX_BOOT' | tar -xz -C /tmp/kx-boot\n"
+    post+=boot_files()+"KX_BOOT\n"+(base/'boot/install.sh').read_text()+"\n"
     ks=ks[:i]+post+ks[i:]
+    ks+="\n%post --nochroot --erroronfail\nset -e\n/usr/bin/python3 - <<'KX_STAGE'\n"
+    ks+=(base/'boot/stage.py').read_text()+"\nKX_STAGE\n%end\n"
     check(src in sh and '$PWD/iso:/output' in sh and re.search(r'(?m)^\s*cd iso\s*$',sh),'Unrecognized build script. Original files unchanged.')
     sh=sh.replace(src,build+'/live.ks').replace('$PWD/iso:/output','$PWD/'+out+':/output').replace('build/iso-build.log',build+'/iso-build.log').replace('Velocity 0.1','Overdrive 0.2')
     sh=re.sub(r'(?m)^(\s*)cd iso[ \t]*$',r'\g<1>cd '+out,sh)
@@ -122,9 +153,9 @@ def main():
     images=list((root/out).glob('*.iso'))
     check(len(images)==1 and images[0].stat().st_size>100000000,'Expected a single new live ISO. Check the build log.')
     iso=images[0]
-    result=subprocess.run(['docker','run','--rm','--pull=never','-v',str(iso)+':/new.iso:ro','kinetix-iso:45','xorriso','-indev','/new.iso','-report_el_torito','plain','-ls','/LiveOS'],check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+    result=subprocess.run(['docker','run','--rm','--pull=never','-v',str(iso)+':/new.iso:ro','kinetix-iso:45','xorriso','-indev','/new.iso','-report_el_torito','plain','-ls','/LiveOS','-ls','/isolinux/kx'],check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     print(result.stdout)
-    check(all(x in result.stdout for x in ('BIOS','UEFI','squashfs.img')),'ISO missing expected boot entries or filesystem')
+    check(all(x in result.stdout for x in ('BIOS','UEFI','squashfs.img','theme.txt','velocity.png')),'ISO missing expected boot entries or filesystem')
     with iso.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
     (iso.parent/(iso.name+'.sha256')).write_text(digest+'  '+iso.name+'\n')
     (root/'build/xfce-last.txt').write_text(str(iso.relative_to(root)))

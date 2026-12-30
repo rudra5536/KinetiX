@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=KinetiX Overdrive
+Description=KinetiX XFCE sign in
+Author=KinetiX
+Type=sddm-theme
+Version=0.2
+Theme-Id=kinetix
+Theme-API=2.0
+MainScript=Main.qml
+QtVersion=6

@@ -1,0 +1,281 @@
+{
+ "left_ptr": {
+  "names": [
+   "left_ptr",
+   "arrow",
+   "default",
+   "top_left_arrow",
+   "right_ptr"
+  ],
+  "hot": [
+   2,
+   2
+  ]
+ },
+ "hand2": {
+  "names": [
+   "hand2",
+   "pointer",
+   "hand",
+   "hand1",
+   "pointing_hand"
+  ],
+  "hot": [
+   12,
+   3
+  ]
+ },
+ "xterm": {
+  "names": [
+   "xterm",
+   "text",
+   "ibeam",
+   "vertical-text"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "crosshair": {
+  "names": [
+   "crosshair",
+   "cross",
+   "plus",
+   "tcross"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "fleur": {
+  "names": [
+   "fleur",
+   "move",
+   "all-scroll",
+   "size_all"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "sb_h_double_arrow": {
+  "names": [
+   "sb_h_double_arrow",
+   "ew-resize",
+   "e-resize",
+   "w-resize",
+   "left_side",
+   "right_side",
+   "size_hor",
+   "col-resize"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "sb_v_double_arrow": {
+  "names": [
+   "sb_v_double_arrow",
+   "ns-resize",
+   "n-resize",
+   "s-resize",
+   "top_side",
+   "bottom_side",
+   "size_ver",
+   "row-resize"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "nwse-resize": {
+  "names": [
+   "nwse-resize",
+   "top_left_corner",
+   "bottom_right_corner",
+   "nw-resize",
+   "se-resize",
+   "size_fdiag"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "nesw-resize": {
+  "names": [
+   "nesw-resize",
+   "top_right_corner",
+   "bottom_left_corner",
+   "ne-resize",
+   "sw-resize",
+   "size_bdiag"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "not-allowed": {
+  "names": [
+   "not-allowed",
+   "forbidden",
+   "no-drop",
+   "crossed_circle"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "copy": {
+  "names": [
+   "copy",
+   "dnd-copy",
+   "alias",
+   "link"
+  ],
+  "hot": [
+   2,
+   2
+  ]
+ },
+ "grab": {
+  "names": [
+   "grab",
+   "openhand",
+   "grabbing",
+   "closedhand",
+   "dnd-move"
+  ],
+  "hot": [
+   15,
+   15
+  ]
+ },
+ "watch0": {
+  "names": [
+   "watch0",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch1": {
+  "names": [
+   "watch1",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch2": {
+  "names": [
+   "watch2",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch3": {
+  "names": [
+   "watch3",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch4": {
+  "names": [
+   "watch4",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch5": {
+  "names": [
+   "watch5",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch6": {
+  "names": [
+   "watch6",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch7": {
+  "names": [
+   "watch7",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch8": {
+  "names": [
+   "watch8",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch9": {
+  "names": [
+   "watch9",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch10": {
+  "names": [
+   "watch10",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ },
+ "watch11": {
+  "names": [
+   "watch11",
+   "busy"
+  ],
+  "hot": [
+   16,
+   16
+  ]
+ }
+}
