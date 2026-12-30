@@ -26,11 +26,12 @@ make_layer() {
     docker build -t "$tag" -f "$file" fedora/
 }
 make_layer fedora/Dockerfile.iso kinetix-iso:45
+docker build -t kinetix-iso:45 -f overdrive/boot/Dockerfile overdrive/boot/
 docker run --rm kinetix-iso:45 bash -ec 'for tool in livecd-creator ksvalidator xorriso losetup; do command -v "$tool"; done'
 python3 -u overdrive/build.py
 image=$(cat build/xfce-last.txt)
 (cd "$(dirname "$image")" && sha256sum -c "$(basename "$image").sha256")
-# Hard links avoid duplicating a multi-GB image on the runner.
+# Copy the Docker-owned ISO into the artifact directory.
 mkdir -p build/artifacts
-ln "$image" build/artifacts/KinetiX.iso
+cp --reflink=auto -- "$image" build/artifacts/KinetiX.iso
 (cd build/artifacts && sha256sum KinetiX.iso > KinetiX.iso.sha256)
